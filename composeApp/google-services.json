@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "546291634220",
+    "project_id": "bill-it-f4154",
+    "storage_bucket": "bill-it-f4154.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:546291634220:android:383b6b3bc8212fb1c20189",
+        "android_client_info": {
+          "package_name": "com.codingwitharul.bill_it"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCaknuIxhG9P_1paiWtlWb364zMfnnTV2c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
