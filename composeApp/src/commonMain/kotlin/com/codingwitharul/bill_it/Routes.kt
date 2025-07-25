@@ -35,14 +35,14 @@ fun Router(windowSizeClass: WindowSizeClass) {
     NavHost(navController = navController, startDestination = AppRoutes.Splash.route) {
         composable(AppRoutes.Splash.route) {
             SplashScreen { userInfo ->
-                if (userInfo != null) {
+//                if (userInfo != null) {
 //                    if (userInfo.isUserOnBoarded)
-                        navController.toHome()
+//                        navController.toHome()
 //                    else
 //                        navController.toOnBoardScreen()
-                } else {
+//                } else {
                     navController.toLogin()
-                }
+//                }
             }
         }
         composable(AppRoutes.Login.route) {

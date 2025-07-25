@@ -13,6 +13,7 @@ import kotlin.math.sin
 
 val clientId = "546291634220-b7rj0o28m7iosd30gcelek74cqloa2he.apps.googleusercontent.com"
 val clientSecret = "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" // Keep this secure!
+// TODO Move credential to build
 
 actual val platformModule: Module = module {
     single<DriverFactory> { DriverFactory() }

@@ -24,6 +24,8 @@ import java.net.URI
 import java.net.ServerSocket
 import java.util.*
 import java.util.concurrent.TimeUnit
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 
 class GoogleOAuth(
     private val clientId: String,
@@ -35,14 +37,17 @@ class GoogleOAuth(
         "https://www.googleapis.com/auth/user.phonenumbers.read"
     ),
     private val redirectHost: String = "localhost",
-    private val redirectPort: Int = 9004
+    private val redirectPort: Int = 9004,
+    private val timeout: Duration = 1.minutes,
 ) {
     private val redirectUri = "http://$redirectHost:$redirectPort/callback"
 
     private val tokenUrl = "https://oauth2.googleapis.com/token"
     private val userInfoUrl = "https://www.googleapis.com/oauth2/v2/userinfo"
 
+
     suspend fun authenticate(): GoogleUser? {
+
         val state = UUID.randomUUID().toString()
         val authUrl = buildAuthUrl(state)
         Desktop.getDesktop().browse(URI(authUrl))
@@ -97,7 +102,12 @@ class GoogleOAuth(
             }
         }
         server.start(wait = false)
-        while (authCode == null) delay(500)
+        var timer = 0
+        while (authCode == null && timer < timeout.inWholeMilliseconds) {
+            delay(500)
+            timer += 500
+        }
+//
         return exchangeCodeForToken(authCode!!)
     }
 
