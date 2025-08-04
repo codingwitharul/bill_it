@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -37,13 +38,14 @@ import com.codingwitharul.bill_it.presentation.components.AnimatedNavigationBar
 import com.codingwitharul.bill_it.presentation.theme.PrimaryBackground
 import com.codingwitharul.bill_it.presentation.ui.home.component.BottomBarScreen
 import com.codingwitharul.bill_it.presentation.ui.home.component.bottomBarScreens
+import com.codingwitharul.bill_it.presentation.ui.home.screens.bill.BillScreen
 import com.codingwitharul.bill_it.presentation.ui.home.screens.dashboard.DashboardScreen
 import com.codingwitharul.bill_it.presentation.ui.home.screens.history.HistoryScreen
 import com.codingwitharul.bill_it.presentation.ui.home.screens.profile.ProfileScreen
 import org.jetbrains.compose.resources.vectorResource
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(onRouteToProduct: (newProduct: Boolean) -> Unit) {
     val navController = rememberNavController()
     var currentDestination by rememberSaveable { mutableStateOf(BottomBarScreen.Dashboard.route) }
     val adaptiveInfo = currentWindowAdaptiveInfo()
@@ -53,6 +55,7 @@ fun HomeScreen() {
 
     Scaffold(
         containerColor = PrimaryBackground,
+        floatingActionButtonPosition = FabPosition.End,
         bottomBar = {
             if (useNavRail.not())
                 AnimatedNavigationBar(
@@ -93,6 +96,7 @@ fun HomeScreen() {
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     when (currentDestination) {
+                        BottomBarScreen.Bill.route -> BillScreen(adaptiveInfo.windowSizeClass.windowWidthSizeClass, navController, onRouteToProduct)
                         BottomBarScreen.Dashboard.route -> DashboardScreen(adaptiveInfo.windowSizeClass.windowWidthSizeClass)
                         BottomBarScreen.History.route -> HistoryScreen()
                         BottomBarScreen.Profile.route -> ProfileScreen()
@@ -103,8 +107,9 @@ fun HomeScreen() {
             Box(Modifier.padding(bottom = it.calculateBottomPadding())) {
                 NavHost(
                     navController = navController,
-                    startDestination = BottomBarScreen.Dashboard.route
+                    startDestination = BottomBarScreen.Bill.route
                 ) {
+                    composable(BottomBarScreen.Bill.route) { BillScreen(adaptiveInfo.windowSizeClass.windowWidthSizeClass, navController, onRouteToProduct) }
                     composable(BottomBarScreen.Dashboard.route) { DashboardScreen(adaptiveInfo.windowSizeClass.windowWidthSizeClass) }
                     composable(BottomBarScreen.History.route) { HistoryScreen() }
                     composable(BottomBarScreen.Profile.route) { ProfileScreen() }
@@ -112,5 +117,4 @@ fun HomeScreen() {
             }
         }
     }
-
 }

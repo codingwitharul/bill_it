@@ -11,7 +11,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import bill_it.composeapp.generated.resources.Res
+import bill_it.composeapp.generated.resources.bell
 import bill_it.composeapp.generated.resources.home
+import bill_it.composeapp.generated.resources.payment
 import bill_it.composeapp.generated.resources.profile
 import bill_it.composeapp.generated.resources.search
 
@@ -24,12 +26,14 @@ sealed class BottomBarScreen(
     val title: String,
     val icon: DrawableResource
 ) {
+    object Bill : BottomBarScreen("Bill", "Bill", Res.drawable.bell)
     object Dashboard : BottomBarScreen("dashboard", "Dashboard", Res.drawable.home)
     object History : BottomBarScreen("history", "History", Res.drawable.search)
     object Profile : BottomBarScreen("profile", "Profile", Res.drawable.profile)
 }
 
 val bottomBarScreens = listOf(
+    BottomBarScreen.Bill,
     BottomBarScreen.Dashboard,
     BottomBarScreen.History,
     BottomBarScreen.Profile

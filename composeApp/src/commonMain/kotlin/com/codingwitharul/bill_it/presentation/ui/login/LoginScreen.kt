@@ -41,7 +41,7 @@ import bill_it.composeapp.generated.resources.logo_bml
 import bill_it.composeapp.generated.resources.sign_up
 import bill_it.composeapp.generated.resources.stallion_beatsides_regular
 import com.codingwitharul.bill_it.common.model.GoogleUser
-import com.codingwitharul.bill_it.presentation.MainViewModel
+import com.codingwitharul.bill_it.presentation.SharedViewModel
 import com.codingwitharul.bill_it.presentation.components.GoogleButtonUiContainer
 import kotlinx.coroutines.flow.filter
 import multiplatform.network.cmptoast.showToast
@@ -55,7 +55,7 @@ import org.koin.compose.koinInject
 @OptIn(ExperimentalMaterial3Api::class)
 @Preview
 @Composable
-fun LoginScreen(mainVm: MainViewModel, onLoginSuccess: () -> Unit) {
+fun LoginScreen(mainVm: SharedViewModel, onLoginSuccess: () -> Unit) {
     val viewModel: LoginViewModel = koinInject()
     val state by viewModel.uiState.collectAsState()
 

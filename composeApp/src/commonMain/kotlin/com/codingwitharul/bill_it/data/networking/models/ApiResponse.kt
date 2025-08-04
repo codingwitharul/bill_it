@@ -48,12 +48,13 @@ enum class ApiStatus {
 
 enum class ErrorType {
     LOGIN,
-    HOME
+    HOME,
+    DEFAULT
 }
 
 data class ErrorData(val message: String, val type: ErrorType, val code: Int = 0)
 
-internal fun <T> ApiResponse.Error<T>.getErrorData(type: ErrorType): ErrorData {
+internal fun <T> ApiResponse.Error<T>.getErrorData(type: ErrorType = ErrorType.DEFAULT): ErrorData {
     val defaultErr = "Something went wrong."
     return when (this) {
         is ApiResponse.Error.HttpError -> {

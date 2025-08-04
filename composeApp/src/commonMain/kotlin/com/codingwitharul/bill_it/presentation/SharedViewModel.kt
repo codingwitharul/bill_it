@@ -10,10 +10,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class MainViewModel(val getUserInfo: GetUserInfoUseCase) : ViewModel() {
+class SharedViewModel(val getUserInfo: GetUserInfoUseCase) : ViewModel() {
 
-    private val _timerState = mutableStateOf(0L)
-    val timerState: State<Long> = _timerState
+    private val _timerState = mutableStateOf<Long>(0L)
+    val timerState: State<Long> = _timerState // For timer logic, not used in this example
 
     private val _userInfo = MutableStateFlow<UserInfo?>(null)
     val userInfo = _userInfo.asStateFlow()
@@ -31,6 +31,7 @@ class MainViewModel(val getUserInfo: GetUserInfoUseCase) : ViewModel() {
             }
         }
     }
+
 
     fun setUserInfo(userInfo: UserInfo?) {
         print("UserInfo $userInfo")

@@ -7,6 +7,8 @@ internal object Constants {
 
 internal object EndPoints {
     const val Auth = "auth"
+    const val AppData = "appdata"
+    const val Product = "product"
     const val Discover = "discover"
     const val UpdateProfile = "updateProfile"
 

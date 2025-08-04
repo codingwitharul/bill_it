@@ -1,0 +1,45 @@
+CREATE TABLE IF NOT EXISTS Category (
+    categoryId INTEGER PRIMARY KEY AUTOINCREMENT,
+    categoryName TEXT NOT NULL UNIQUE,
+    description TEXT
+);
+
+insertCategoryWithId:
+INSERT INTO Category(categoryId, categoryName, description)
+VALUES (?, ?, ?);
+
+insertCategory:
+INSERT INTO Category(categoryName, description)
+VALUES (?, ?);
+
+getAllCategories:
+SELECT *
+FROM Category
+ORDER BY categoryName ASC;
+
+getCategoryById:
+SELECT *
+FROM Category
+WHERE categoryId = ?;
+
+getCategoryByName:
+SELECT *
+FROM Category
+WHERE categoryName = ?;
+
+updateCategory:
+UPDATE Category
+SET categoryName = ?,
+    description = ?
+WHERE categoryId = ?;
+
+deleteCategoryById:
+DELETE FROM Category
+WHERE categoryId = ?;
+
+cleanCategories:
+DELETE FROM Category;
+
+-- Utility: Count all categories
+countCategories:
+SELECT count(*) FROM Category;
