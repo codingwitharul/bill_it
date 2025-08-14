@@ -1,3 +1,5 @@
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -35,10 +37,13 @@ kotlin {
     }
     
     jvm("desktop")
-    
+
+
     sourceSets {
         val desktopMain by getting
-        
+        val commonMain by getting {
+            kotlin.srcDir("build/generated/sharedConfig")
+        }
         androidMain.dependencies {
             implementation(compose.preview)
             implementation(libs.androidx.activity.compose)
@@ -103,7 +108,6 @@ kotlin {
             implementation("androidx.compose.material:material-icons-extended")
             implementation("io.coil-kt.coil3:coil-compose:3.1.0")
             implementation("io.coil-kt.coil3:coil-network-okhttp:3.1.0")
-
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
@@ -118,18 +122,11 @@ kotlin {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutinesSwing)
 
-            //            ktor engine
-//            implementation(libs.ktor.client.curl)
-            implementation(platform("com.google.auth:google-auth-library-bom:1.30.1"))
-            // Replace with the module(s) that are needed
-            implementation("com.google.auth:google-auth-library-oauth2-http")
-            implementation("com.google.auth:google-auth-library-credentials")
-
-            implementation("io.ktor:ktor-client-cio:3.2.2")
-            implementation("io.ktor:ktor-server-core:3.2.2")
-            implementation("io.ktor:ktor-server-cio:3.2.2")
+            implementation(libs.ktor.client.cio)
+            implementation(libs.ktor.server.core)
+            implementation(libs.ktor.server.cio)
 //            DB
-            implementation("app.cash.sqldelight:sqlite-driver:2.1.0")
+            implementation(libs.sqlite.driver)
         }
     }
 }
@@ -145,6 +142,7 @@ android {
         versionCode = 1
         versionName = "1.0"
     }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -158,6 +156,25 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    buildTypes {
+        getByName("debug") {
+            signingConfig = signingConfigs.getByName("debug")
+        }
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = false
+        }
+    }
+
+    signingConfigs {
+        getByName("debug") {
+            keyAlias = "bookmyslot"
+            keyPassword = "123456"
+            storeFile = rootProject.file("android.jks")
+            storePassword = "123456"
+        }
     }
 }
 
@@ -183,4 +200,44 @@ compose.desktop {
             packageVersion = "1.0.0"
         }
     }
+}
+
+// Task for generate config file for all platform
+val generateSharedConfig by tasks.registering {
+    val configFile = rootProject.file("config.json")
+    val outputDir = File("${project.buildDir}/generated/sharedConfig")
+    outputs.dir(outputDir)
+
+    doLast {
+        outputDir.mkdirs()
+        val gson = Gson()
+        val type = object : TypeToken<Map<String, Any>>() {}.type
+        val configMap: Map<String, Any> = gson.fromJson(configFile.readText(), type)
+
+        val constants = buildString {
+            for ((key, value) in configMap) {
+                val safeKey = key.uppercase().replace(Regex("[^A-Z0-9_]"), "_")
+                val constVal = when (value) {
+                    is Boolean -> "const val $safeKey = $value"
+                    is Number -> "const val $safeKey = $value"
+                    else -> "const val $safeKey = \"${value}\""
+                }
+                appendLine("    $constVal")
+            }
+        }
+
+        File(outputDir, "Config.kt").writeText(
+            """
+        package com.config.shared
+
+        object Config {
+            $constants
+        }
+        """.trimIndent()
+        )
+    }
+}
+
+tasks.named("compileKotlinMetadata") {
+    dependsOn("generateSharedConfig")
 }

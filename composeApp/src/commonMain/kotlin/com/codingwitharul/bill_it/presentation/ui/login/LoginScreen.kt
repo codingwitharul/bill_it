@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,7 +41,7 @@ import bill_it.composeapp.generated.resources.login_illustration
 import bill_it.composeapp.generated.resources.logo_bml
 import bill_it.composeapp.generated.resources.sign_up
 import bill_it.composeapp.generated.resources.stallion_beatsides_regular
-import com.codingwitharul.bill_it.common.model.GoogleUser
+import com.codingwitharul.bill_it.common.auth.GoogleAuthProvider
 import com.codingwitharul.bill_it.presentation.SharedViewModel
 import com.codingwitharul.bill_it.presentation.components.GoogleButtonUiContainer
 import kotlinx.coroutines.flow.filter
@@ -58,7 +59,9 @@ import org.koin.compose.koinInject
 fun LoginScreen(mainVm: SharedViewModel, onLoginSuccess: () -> Unit) {
     val viewModel: LoginViewModel = koinInject()
     val state by viewModel.uiState.collectAsState()
-
+    val googleAuthProvider = koinInject<GoogleAuthProvider>()
+    val googleAuthUiProvider = googleAuthProvider.getUiProvider()
+    val scope = rememberCoroutineScope()
     LaunchedEffect(viewModel.uiState) {
         viewModel.uiState.filter { it.isLoggedIn }
             .collect {
@@ -66,15 +69,13 @@ fun LoginScreen(mainVm: SharedViewModel, onLoginSuccess: () -> Unit) {
                 mainVm.setUserInfo(it.userInfo)
                 onLoginSuccess()
             }
+        viewModel.uiState.filter { it.error != "" }.collect {
+            showToast(it.error)
+        }
     }
 
-    fun onReceiveOAuth(result: Result<GoogleUser?>) {
-        showToast("Received OAuth $result")
-        result.onFailure {
-            showToast(it.message ?: "Failed")
-        }.onSuccess {
-            viewModel.onEvent(LoginUiEvent.OnOAuthTokenReceived(it))
-        }
+    fun onGoogleLogin() {
+        viewModel.onEvent(LoginUiEvent.OnGoogleLoginClick(googleAuthUiProvider))
     }
 
     Scaffold(topBar = {
@@ -141,7 +142,7 @@ fun LoginScreen(mainVm: SharedViewModel, onLoginSuccess: () -> Unit) {
                         modifier = Modifier.size(40.dp)
                     )
                 }
-                GoogleButtonUiContainer(onGoogleSignInResult = ::onReceiveOAuth) {
+                GoogleButtonUiContainer(onClickLogIn = ::onGoogleLogin) {
                     IconButton(onClick = { this.onClick() }, enabled = !state.loading) {
                         Icon(
                             painter = painterResource(Res.drawable.google),

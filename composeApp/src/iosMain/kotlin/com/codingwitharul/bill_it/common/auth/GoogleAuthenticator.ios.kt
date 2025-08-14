@@ -4,15 +4,13 @@ import cocoapods.FirebaseAuth.FIRAuth
 import cocoapods.FirebaseAuth.FIRGoogleAuthProvider
 import cocoapods.GoogleSignIn.GIDSignIn
 import com.codingwitharul.bill_it.common.model.GoogleUser
-import com.codingwitharul.bill_it.domain.repo.AuthRepo
 import kotlinx.cinterop.ExperimentalForeignApi
-import kotlinx.coroutines.CoroutineScope
 import platform.UIKit.UIApplication
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 
-actual class GoogleAuthenticator actual constructor(scope: AuthRepo) {
+actual class GoogleAuthenticator() {
 
     @OptIn(ExperimentalForeignApi::class)
     actual suspend fun login() = suspendCoroutine<Result<GoogleUser?>> { continuation ->

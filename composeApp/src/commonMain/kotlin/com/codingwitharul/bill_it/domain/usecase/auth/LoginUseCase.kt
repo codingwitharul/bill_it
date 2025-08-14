@@ -1,4 +1,4 @@
-package com.codingwitharul.bill_it.domain.usecase
+package com.codingwitharul.bill_it.domain.usecase.auth
 
 import com.codingwitharul.bill_it.common.model.GoogleUser
 import com.codingwitharul.bill_it.domain.repo.AuthRepo

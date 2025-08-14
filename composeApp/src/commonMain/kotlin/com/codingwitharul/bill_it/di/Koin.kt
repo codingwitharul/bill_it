@@ -10,11 +10,13 @@ import com.codingwitharul.bill_it.db.BillItDb
 import com.codingwitharul.bill_it.domain.repo.AuthRepo
 import com.codingwitharul.bill_it.domain.repo.CategoryRepo
 import com.codingwitharul.bill_it.domain.repo.ProductRepo
-import com.codingwitharul.bill_it.domain.usecase.GetUserInfoUseCase
+import com.codingwitharul.bill_it.domain.usecase.auth.LogoutUseCase
 import com.codingwitharul.bill_it.domain.usecase.category.GetCategoryUseCase
 import com.codingwitharul.bill_it.domain.usecase.category.SaveCategoryUseCase
 import com.codingwitharul.bill_it.domain.usecase.product.GetProductsUsecase
 import com.codingwitharul.bill_it.domain.usecase.product.SaveProductsUsecase
+import com.codingwitharul.bill_it.domain.usecase.user.GetUserInfoUseCase
+import com.codingwitharul.bill_it.domain.usecase.user.UpdateUserInfoUseCase
 import com.codingwitharul.bill_it.presentation.SharedViewModel
 import com.codingwitharul.bill_it.presentation.ui.home.screens.bill.BillViewModel
 import com.codingwitharul.bill_it.presentation.ui.login.LoginViewModel
@@ -40,10 +42,12 @@ val dataModule = module {
 
 val domainModule = module {
     singleOf(::GetUserInfoUseCase)
+    singleOf(::UpdateUserInfoUseCase)
     singleOf(::GetProductsUsecase)
     singleOf(::SaveProductsUsecase)
     singleOf(::GetCategoryUseCase)
     singleOf(::SaveCategoryUseCase)
+    singleOf(::LogoutUseCase)
 }
 val viewModelModule = module {
     viewModelOf(::SplashScreenViewModel)

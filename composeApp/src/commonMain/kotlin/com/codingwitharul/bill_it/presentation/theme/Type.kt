@@ -8,7 +8,17 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import bill_it.composeapp.generated.resources.Res
-import bill_it.composeapp.generated.resources.*
+import bill_it.composeapp.generated.resources.lato_black
+import bill_it.composeapp.generated.resources.lato_black_italic
+import bill_it.composeapp.generated.resources.lato_bold
+import bill_it.composeapp.generated.resources.lato_bold_italic
+import bill_it.composeapp.generated.resources.lato_italic
+import bill_it.composeapp.generated.resources.lato_light
+import bill_it.composeapp.generated.resources.lato_light_italic
+import bill_it.composeapp.generated.resources.lato_regular
+import bill_it.composeapp.generated.resources.lato_thin
+import bill_it.composeapp.generated.resources.lato_thin_italic
+import bill_it.composeapp.generated.resources.stallion_beatsides_regular
 import org.jetbrains.compose.resources.Font
 
 
@@ -96,6 +106,16 @@ fun LatoTypography(): Typography {
         ),
     )
 }
+
+val stallionFont
+    @Composable
+    get() = FontFamily(
+        Font(
+            resource = Res.font.stallion_beatsides_regular,
+            weight = FontWeight.Normal,
+            style = FontStyle.Normal
+        )
+    )
 
 //
 //@Composable

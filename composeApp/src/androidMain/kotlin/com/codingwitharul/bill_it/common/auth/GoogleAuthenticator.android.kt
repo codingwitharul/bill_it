@@ -8,12 +8,10 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
 import com.codingwitharul.bill_it.common.model.GoogleUser
-import com.codingwitharul.bill_it.domain.repo.AuthRepo
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.tasks.await
 
 actual class GoogleAuthenticator(val credentialManager: CredentialManager, val context: Context) {
@@ -21,7 +19,7 @@ actual class GoogleAuthenticator(val credentialManager: CredentialManager, val c
     actual suspend fun login(): Result<GoogleUser?> {
         try {
             val googleIdOption = GetGoogleIdOption.Builder()
-                .setServerClientId("520863704996-ovcrdlchfn3uimu8ddojcnh5hc678q6j.apps.googleusercontent.com")
+                .setServerClientId("546291634220-44rrnf2qoeulfcl4tshlkh4gb3np2dv0.apps.googleusercontent.com")
                 .setAutoSelectEnabled(false)
                 .setFilterByAuthorizedAccounts(false)
                 .build()

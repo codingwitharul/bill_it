@@ -87,6 +87,23 @@ SET userName = ?,
     -- updatedAt will be handled by the trigger
 WHERE userId = ?;
 
+updateAllUserInfo:
+UPDATE UserInfo
+SET
+    userName = ?,
+    email = ?,
+    phoneNumber = ?,
+    photoUri = ?,
+    authToken = ?,
+    providerId = ?,
+    displayName = ?,
+    bio = ?,
+    dateOfBirth = ?,
+    lastLoginAt = ?,
+    isLoggedIn = ?,
+    isUserOnBoarded = ?
+WHERE
+    userId = ?;
 
 updateUserAuthToken:
 UPDATE UserInfo

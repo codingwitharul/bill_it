@@ -1,6 +1,5 @@
 package com.codingwitharul.bill_it.data.db
 
-import com.codingwitharul.bill_it.data.networking.models.ProductResponse
 import com.codingwitharul.bill_it.db.BillItDb
 import com.codingwitharul.bill_it.domain.model.Category
 import com.codingwitharul.bill_it.domain.model.Product
@@ -35,9 +34,23 @@ class DatabaseHelper(val database: BillItDb) {
         return userInfoQueries.getLoggedInUser().executeAsOneOrNull()
     }
 
-    fun updateUserInfo(isUserOnBoarded: Boolean) {
+    fun updateUserInfo(userInfo: UserInfo) {
         userInfoQueries.transaction {
-            userInfoQueries.updateUserOnBoardStatus(isUserOnBoarded)
+            userInfoQueries.updateAllUserInfo(
+                userName = userInfo.userName,
+                email = userInfo.displayName,
+                phoneNumber = userInfo.bio,
+                photoUri = userInfo.photoUri,
+                authToken = userInfo.dateOfBirth,
+                providerId = userInfo.userId,
+                displayName = userInfo.displayName,
+                bio = userInfo.bio,
+                dateOfBirth = userInfo.dateOfBirth,
+                lastLoginAt = userInfo.lastLoginAt,
+                isLoggedIn = userInfo.isLoggedIn,
+                isUserOnBoarded = userInfo.isUserOnBoarded,
+                userId = userInfo.userId
+            )
         }
     }
 
@@ -62,7 +75,7 @@ class DatabaseHelper(val database: BillItDb) {
         } else {
             productQueries.getProductsByCategoryId(category.id)
         }.executeAsList().map {
-            it.toProduct(category?.id ?: -1)
+            it.toProduct()
         }
     }
 
@@ -107,6 +120,10 @@ class DatabaseHelper(val database: BillItDb) {
     fun saveProduct(product: Product) {
 
     }
+
+    fun deleteUserInfo(userInfo: UserInfo) {
+        userInfoQueries.deleteUserById(userInfo.userId)
+    }
 }
 
 fun com.codingwitharul.billit.db.Category.toCategory(): Category {
@@ -117,7 +134,7 @@ fun com.codingwitharul.billit.db.Category.toCategory(): Category {
     )
 }
 
-fun com.codingwitharul.billit.db.Product.toProduct(category: Long): Product {
+fun com.codingwitharul.billit.db.Product.toProduct(): Product {
     return Product(
         id = this.productId,
         name = this.productName,
@@ -126,6 +143,6 @@ fun com.codingwitharul.billit.db.Product.toProduct(category: Long): Product {
         image = this.imagePath ?: "",
         description = this.productDescription,
         createdAt = "",
-        category = category
+        category = this.fk_categoryId
     )
 }

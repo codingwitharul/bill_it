@@ -36,6 +36,11 @@ class AuthRepoImpl(val db: DatabaseHelper, val apiClientHelper: ApiClientHelper)
         }
     }
 
+    override suspend fun logout(userInfo: UserInfo): Result<Unit> {
+        db.deleteUserInfo(userInfo)
+        return Result.success(Unit)
+    }
+
     override suspend fun getSavedUserInfo(): Result<UserInfo> {
         val user = db.getActiveUserInfo()
         if (user == null) {
@@ -45,8 +50,8 @@ class AuthRepoImpl(val db: DatabaseHelper, val apiClientHelper: ApiClientHelper)
         }
     }
 
-    override suspend fun updateOnBoardInfo(isOnBoarded: Boolean): Result<Unit> {
-        db.updateUserInfo(isOnBoarded)
+    override suspend fun updateUserInfo(userInfo: UserInfo): Result<Unit> {
+        db.updateUserInfo(userInfo)
         return Result.success(Unit)
     }
 

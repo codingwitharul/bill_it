@@ -5,10 +5,8 @@ import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.engine.cio.endpoint
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.network.tls.CIOCipherSuites
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
-import java.awt.Desktop
 
 actual fun httpClient(config: HttpClientConfig<*>.() -> Unit) = HttpClient(CIO) {
     install(ContentNegotiation) {
@@ -28,13 +26,5 @@ actual fun httpClient(config: HttpClientConfig<*>.() -> Unit) = HttpClient(CIO) 
             connectTimeout = 5000
             connectAttempts = 5
         }
-//        https {
-//            // this: TLSConfigBuilder
-//            serverName = "api.ktor.io"
-//            cipherSuites = CIOCipherSuites.SupportedSuites
-//            trustManager = myCustomTrustManager
-//            random = mySecureRandom
-//            addKeyStore(myKeyStore, myKeyStorePassword)
-//        }
     }
 }

@@ -27,6 +27,9 @@ koinCompose = "4.1.0"
 koinComposeViewmodelNavigation = "4.1.0"
 kotlinxDatetime = "0.7.1"
 kotlinxIoCore = "0.8.0"
+ktorClientCio = "3.2.2"
+ktorServerCore = "3.2.2"
+ktorServerCio = "3.2.2"
 moko = "0.19.1"
 lifecycleViewModel = "2.8.3"
 lifecycleViewModelCompose = "2.8.0"
@@ -46,6 +49,7 @@ firebase-gitlive-sdk = "2.1.0"
 material3AdaptiveNavigationSuite = "1.3.2"
 # adaptive layout
 adaptive = "1.1.2"
+sqliteDriver = "2.1.0"
 vico = "2.1.3"
 
 [libraries]
@@ -81,6 +85,9 @@ insert-koin-koin-compose-viewmodel = { module = "io.insert-koin:koin-compose-vie
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinxDatetime" }
 # Moko for permission KMP
 kotlinx-io-core = { module = "org.jetbrains.kotlinx:kotlinx-io-core", version.ref = "kotlinxIoCore" }
+ktor-server-cio = { module = "io.ktor:ktor-server-cio", version.ref = "ktorServerCio" }
+ktor-server-core = { module = "io.ktor:ktor-server-core", version.ref = "ktorServerCore" }
+ktor-client-cio = { module = "io.ktor:ktor-client-cio", version.ref = "ktorClientCio" }
 moko-permissions = { module = "dev.icerock.moko:permissions", version.ref = "moko" }
 moko-permissions-compose = { module = "dev.icerock.moko:permissions-compose", version.ref = "moko" }
 # Networking Core library and required plugins in here
@@ -99,6 +106,7 @@ napier = { module = "io.github.aakira:napier", version.ref = "napierVersion" }
 sqdelight-coroutine = { module = "app.cash.sqldelight:coroutines-extensions", version.ref = "sqlDelightVersion" }
 native-driver = { module = "app.cash.sqldelight:native-driver", version.ref = "sqlDelightVersion" }
 android-driver = { module = "app.cash.sqldelight:android-driver", version.ref = "sqlDelightVersion" }
+sqlite-driver = { module = "app.cash.sqldelight:sqlite-driver", version.ref = "sqliteDriver" }
 sqljs-driver = { module = "app.cash.sqldelight:sqljs-driver", version.ref = "sqlDelightVersion" }
 # Koin
 koin-bom = { module = "io.insert-koin:koin-bom", version.ref = "koin-bom" }

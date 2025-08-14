@@ -47,7 +47,7 @@ import org.jetbrains.compose.resources.vectorResource
 @Composable
 fun HomeScreen(onRouteToProduct: (newProduct: Boolean) -> Unit) {
     val navController = rememberNavController()
-    var currentDestination by rememberSaveable { mutableStateOf(BottomBarScreen.Dashboard.route) }
+    var currentDestination by rememberSaveable { mutableStateOf(BottomBarScreen.Bill.route) }
     val adaptiveInfo = currentWindowAdaptiveInfo()
 
     val useNavRail =

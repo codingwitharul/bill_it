@@ -2,32 +2,35 @@ package com.codingwitharul.bill_it.common.auth
 
 import com.codingwitharul.bill_it.common.model.GoogleUser
 import com.codingwitharul.bill_it.data.networking.ApiClientHelper
-import io.github.aakira.napier.Napier
-import io.ktor.http.*
-import io.ktor.server.cio.*
-import io.ktor.server.engine.*
-import io.ktor.client.*
-import io.ktor.client.request.*
-import io.ktor.client.statement.*
-import io.ktor.client.call.*
-import io.ktor.client.plugins.contentnegotiation.*
-import io.ktor.serialization.kotlinx.json.*
+import com.codingwitharul.bill_it.utils.toThrowable
+import io.ktor.client.call.body
+import io.ktor.client.request.get
+import io.ktor.client.request.headers
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.Parameters
+import io.ktor.http.formUrlEncode
+import io.ktor.server.cio.CIO
+import io.ktor.server.engine.embeddedServer
+import io.ktor.server.engine.stop
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
 import io.ktor.server.routing.routing
-import kotlinx.coroutines.*
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.awt.Desktop
 import java.net.URI
-import java.net.ServerSocket
-import java.util.*
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
-class GoogleOAuth(
+class GoogleOAuthDesktop(
     private val clientId: String,
     private val clientSecret: String,
     private val apiClientHelper: ApiClientHelper,
@@ -46,21 +49,38 @@ class GoogleOAuth(
     private val userInfoUrl = "https://www.googleapis.com/oauth2/v2/userinfo"
 
 
-    suspend fun authenticate(): GoogleUser? {
+    suspend fun authenticate(): Result<GoogleUser?> {
 
         val state = UUID.randomUUID().toString()
         val authUrl = buildAuthUrl(state)
         Desktop.getDesktop().browse(URI(authUrl))
         val response = waitForAuthorizationCode(state)
-        val googleUserProfile = fetchUserInfo(response!!.accessToken)
-        return GoogleUser(
-            response.accessToken,
-            googleUserProfile!!.id,
-            googleUserProfile.name,
-            googleUserProfile.pictureUrl,
-            googleUserProfile.familyName,
-            googleUserProfile.name,
-            response.refreshToken
+        return response.fold(
+            onSuccess = { tokenResponse ->
+                if (tokenResponse != null) {
+                    val googleUserProfile = fetchUserInfo(tokenResponse.accessToken)
+                    if (googleUserProfile != null) {
+                        Result.success(
+                            GoogleUser(
+                                tokenResponse.accessToken,
+                                googleUserProfile.id,
+                                googleUserProfile.name,
+                                googleUserProfile.pictureUrl,
+                                googleUserProfile.familyName,
+                                googleUserProfile.name,
+                                tokenResponse.refreshToken
+                            )
+                        )
+                    } else {
+                        Result.failure("Failed to fetch user profile.".toThrowable())
+                    }
+                } else {
+                    Result.failure("Token response is null.".toThrowable())
+                }
+            },
+            onFailure = {
+                Result.failure(it)
+            }
         )
     }
 
@@ -79,7 +99,7 @@ class GoogleOAuth(
     }
 
     @OptIn(DelicateCoroutinesApi::class)
-    private suspend fun waitForAuthorizationCode(expectedState: String): GoogleTokenResponse? {
+    private suspend fun waitForAuthorizationCode(expectedState: String): Result<GoogleTokenResponse?> {
         var authCode: String? = null
         val server = embeddedServer(CIO, port = redirectPort) {
             routing {
@@ -103,12 +123,16 @@ class GoogleOAuth(
         }
         server.start(wait = false)
         var timer = 0
+        var timeoutExpiry = false
         while (authCode == null && timer < timeout.inWholeMilliseconds) {
             delay(500)
             timer += 500
+            timeoutExpiry = true
         }
-//
-        return exchangeCodeForToken(authCode!!)
+        if (timeoutExpiry && authCode == null) {
+            return Result.failure("Timeout waiting for auth code.".toThrowable())
+        }
+        return Result.success(exchangeCodeForToken(authCode!!))
     }
 
     private suspend fun exchangeCodeForToken(code: String): GoogleTokenResponse? {

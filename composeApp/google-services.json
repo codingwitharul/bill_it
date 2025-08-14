@@ -12,7 +12,12 @@
           "package_name": "com.codingwitharul.bill_it"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "546291634220-44rrnf2qoeulfcl4tshlkh4gb3np2dv0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCaknuIxhG9P_1paiWtlWb364zMfnnTV2c"
@@ -20,7 +25,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "546291634220-44rrnf2qoeulfcl4tshlkh4gb3np2dv0.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "546291634220-4rf1n3ak60t6m5r3n6l8tuiajdq2lm5t.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.codingwitharul.billit"
+              }
+            }
+          ]
         }
       }
     }

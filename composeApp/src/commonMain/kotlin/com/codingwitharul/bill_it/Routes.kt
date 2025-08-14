@@ -9,51 +9,47 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
 import androidx.navigation.toRoute
-import androidx.window.core.layout.WindowSizeClass
+import com.codingwitharul.bill_it.presentation.AppEvent
 import com.codingwitharul.bill_it.presentation.SharedViewModel
 import com.codingwitharul.bill_it.presentation.ui.home.HomeScreen
 import com.codingwitharul.bill_it.presentation.ui.login.LoginScreen
+import com.codingwitharul.bill_it.presentation.ui.onboard.OnboardScreen
 import com.codingwitharul.bill_it.presentation.ui.product.AddProductScreen
 import com.codingwitharul.bill_it.presentation.ui.splash.SplashScreen
 import kotlinx.serialization.Serializable
 import multiplatform.network.cmptoast.showToast
-import org.koin.compose.koinInject
-
-@Serializable
-object SplashRoute
-
-@Serializable
-object LoginRoute
-
-@Serializable
-object HomeRoute
-
-@Serializable
-data class ProductRoute(val isNewProduct: Boolean = false)
 
 @Composable
-fun Router(windowSizeClass: WindowSizeClass) {
+fun Router(mainVm: SharedViewModel) {
     val navController = rememberNavController()
-    val mainVm: SharedViewModel = koinInject()
-
     val data by remember {
         derivedStateOf { mainVm.timerState.value > 30 }
     }
     LaunchedEffect(data) {
-        showToast("Timer state is greater than 30")
+//        showToast("Timer state is greater than 30")
+    }
+    LaunchedEffect(Unit) {
+        mainVm.event.collect {
+            when (it) {
+                AppEvent.OnLogout -> {
+                    showToast("Logging out...")
+                    navController.toLogin()
+                }
+
+                else -> {}
+            }
+        }
     }
     NavHost(navController = navController, startDestination = AppRoutes.Splash) {
 
         composable<AppRoutes.Splash> {
             SplashScreen { userInfo ->
                 if (userInfo != null) {
-                    if (userInfo.isUserOnBoarded)
+                    if (userInfo.isUserOnBoarded.not())
                         navController.toHome()
                     else
                         navController.toOnBoardScreen()
@@ -87,7 +83,10 @@ fun Router(windowSizeClass: WindowSizeClass) {
         }
 
         composable<AppRoutes.OnBoardScreen> {
-
+            OnboardScreen {
+                mainVm.updateOnBoardStatus()
+                navController.toLogin()
+            }
         }
     }
 }
@@ -107,7 +106,7 @@ sealed class AppRoutes {
     @Serializable
     data class Product(val isNewProduct: Boolean = false): AppRoutes()
     @Serializable
-    data class OnBoardScreen(val imagePath: String? = null) : AppRoutes()
+    object OnBoardScreen : AppRoutes()
 }
 
 
@@ -127,8 +126,8 @@ fun NavController.toBooking(
 
 
 private fun NavHostController.toOnBoardScreen() {
-    this.navigate(AppRoutes.OnBoardScreen()) {
-        popUpTo(AppRoutes.Splash) {
+    this.navigate(AppRoutes.OnBoardScreen) {
+        popUpTo(AppRoutes.OnBoardScreen) {
             inclusive = true
         }
     }
@@ -143,9 +142,9 @@ fun NavController.toLogin(
     popUpToRoute: AppRoutes? = AppRoutes.Login,
     inclusiveRoute: Boolean = true
 ) {
-    this.navigate(LoginRoute) {
+    this.navigate(AppRoutes.Login) {
         popUpToRoute?.let {
-            popUpTo(LoginRoute) {
+            popUpTo(AppRoutes.Login) {
                 inclusive = inclusiveRoute
             }
         }

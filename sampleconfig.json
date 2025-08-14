@@ -1,0 +1,5 @@
+{
+  "Info": "Rename to config.json, ignore info key",
+  "GOOGLE_CLIENT": "<>",
+  "GOOGLE_SECRET": "<>"
+}

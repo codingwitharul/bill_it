@@ -1,42 +1,51 @@
 package com.codingwitharul.bill_it
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.safeContentPadding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.window.core.layout.WindowSizeClass
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
-
-import bill_it.composeapp.generated.resources.Res
-import bill_it.composeapp.generated.resources.compose_multiplatform
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import com.codingwitharul.bill_it.di.appModule
+import com.codingwitharul.bill_it.presentation.SharedViewModel
 import com.codingwitharul.bill_it.presentation.theme.AppTheme
+import kotlinx.coroutines.flow.SharedFlow
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.KoinApplication
+import org.koin.compose.koinInject
 import org.koin.dsl.KoinAppDeclaration
+
+
+sealed class AppEvent {
+    object Logout : AppEvent()
+    data class ShowDialog(val message: String) : AppEvent()
+}
 
 @Composable
 @Preview
 @Preview
 fun App(
-    windowSizeClass: WindowSizeClass = currentWindowAdaptiveInfo().windowSizeClass,
+    appEventFlow: SharedFlow<AppEvent>,
     koinAppDeclaration: KoinAppDeclaration? = null
 ) {
     KoinApplication(application = {
         modules(appModule())
         koinAppDeclaration?.invoke(this)
     }) {
+        val mainVm: SharedViewModel = koinInject()
+
+        LaunchedEffect(Unit) {
+            appEventFlow.collect {
+                when (it) {
+                    AppEvent.Logout -> {
+                        mainVm.logout()
+                    }
+
+                    is AppEvent.ShowDialog -> {
+
+                    }
+                }
+
+            }
+        }
         AppTheme {
-            Router(windowSizeClass)
+            Router(mainVm)
         }
     }
 }
