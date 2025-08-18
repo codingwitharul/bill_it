@@ -3,12 +3,12 @@ package com.codingwitharul.bill_it.presentation.ui.login
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.codingwitharul.bill_it.common.auth.GoogleAuthenticator
-import com.codingwitharul.bill_it.domain.repo.AuthRepo
+import com.codingwitharul.bill_it.domain.usecase.auth.LoginUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class LoginViewModel(private val authRepo: AuthRepo) : ViewModel() {
+class LoginViewModel(private val loginUseCase: LoginUseCase) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState = _uiState.asStateFlow()
@@ -24,10 +24,10 @@ class LoginViewModel(private val authRepo: AuthRepo) : ViewModel() {
                 _uiState.value = _uiState.value.copy(loading = true, error = "")
                 viewModelScope.launch {
                     if (event.data != null) {
-                        val result = authRepo.loginWithOAuthOnServer(event.data)
-                        if (result.isSuccess) {
+                        val result = loginUseCase(event.data)
+                        result.onSuccess {
                             _uiState.value = _uiState.value.copy(loading = false, isLoggedIn = true, userInfo = result.getOrNull())
-                        } else {
+                        }.onFailure {
                             _uiState.value = _uiState.value.copy(loading = false, error = result.exceptionOrNull()?.message ?: "Server login failed")
                         }
                     } else {

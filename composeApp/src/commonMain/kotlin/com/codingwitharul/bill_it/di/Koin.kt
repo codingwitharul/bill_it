@@ -10,6 +10,7 @@ import com.codingwitharul.bill_it.db.BillItDb
 import com.codingwitharul.bill_it.domain.repo.AuthRepo
 import com.codingwitharul.bill_it.domain.repo.CategoryRepo
 import com.codingwitharul.bill_it.domain.repo.ProductRepo
+import com.codingwitharul.bill_it.domain.usecase.auth.LoginUseCase
 import com.codingwitharul.bill_it.domain.usecase.auth.LogoutUseCase
 import com.codingwitharul.bill_it.domain.usecase.category.GetCategoryUseCase
 import com.codingwitharul.bill_it.domain.usecase.category.SaveCategoryUseCase
@@ -48,6 +49,7 @@ val domainModule = module {
     singleOf(::GetCategoryUseCase)
     singleOf(::SaveCategoryUseCase)
     singleOf(::LogoutUseCase)
+    singleOf(::LoginUseCase)
 }
 val viewModelModule = module {
     viewModelOf(::SplashScreenViewModel)

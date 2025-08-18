@@ -91,8 +91,6 @@ class ApiClientHelper(val db: DatabaseHelper) {
                 BearerTokens(it, "")
             }
         }
-//        refreshTokens {
-//        }
     }
 
     private fun HttpRequestBuilder.isLoginUrl(): Boolean {
