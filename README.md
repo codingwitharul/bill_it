@@ -23,7 +23,7 @@ This is a Kotlin Multiplatform project targeting Android, iOS, Desktop.
 
 ## Project Structure and Architecture
 
-This project follows a Clean Architecture approach, separating concerns into distinct layers:
+This project follows a Clean Architecture , separating concerns into distinct layers:
 
 * **Data Layer:** Responsible for fetching and storing data.
     * Uses **Ktor** for network requests.
@@ -97,5 +97,13 @@ in a Kotlin Multiplatform project.
 
 Note: Its not encrypted
 
+## TODO
+1. Android TV support
+2. Billing History
+3. Invoice View
+4. Desktop Keyboard action support
+5. More existing feature
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+DM For collab
+
+Learn more about [Kotlin Multiplatform] :) (https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
