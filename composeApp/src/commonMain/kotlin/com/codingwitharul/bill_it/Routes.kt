@@ -48,14 +48,14 @@ fun Router(mainVm: SharedViewModel) {
 
         composable<AppRoutes.Splash> {
             SplashScreen { userInfo ->
-                if (userInfo != null) {
-                    if (userInfo.isUserOnBoarded.not())
+//                if (userInfo != null) {
+//                    if (userInfo.isUserOnBoarded.not())
                         navController.toHome()
-                    else
-                        navController.toOnBoardScreen()
-                } else {
-                    navController.toLogin()
-                }
+//                    else
+//                        navController.toOnBoardScreen()
+//                } else {
+//                    navController.toLogin()
+//                }
             }
         }
         composable<AppRoutes.Login> {

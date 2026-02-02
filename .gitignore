@@ -18,6 +18,5 @@ captures
 **/xcshareddata/WorkspaceSettings.xcsettings
 
 /config.json
-/composeApp/google-services.json
 /iosApp/GoogleService-Info.plist
 android.jks

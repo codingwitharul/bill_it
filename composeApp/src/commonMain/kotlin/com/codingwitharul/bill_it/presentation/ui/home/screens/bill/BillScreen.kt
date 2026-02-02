@@ -155,7 +155,6 @@ fun BillContent(
     val isDesktop = windowClass == WindowWidthSizeClass.EXPANDED
 
     Box(modifier = Modifier.fillMaxSize().background(PrimaryBackground)) {
-
         Row(
             modifier = Modifier.fillMaxSize().padding(8.dp)
         ) {

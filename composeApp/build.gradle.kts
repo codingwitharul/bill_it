@@ -105,9 +105,12 @@ kotlin {
 //          chart
             implementation(libs.vico.multiplatform)
 
-            implementation("androidx.compose.material:material-icons-extended")
-            implementation("io.coil-kt.coil3:coil-compose:3.1.0")
-            implementation("io.coil-kt.coil3:coil-network-okhttp:3.1.0")
+            implementation(libs.androidx.material.icons.extended)
+            implementation(libs.coil.compose)
+            implementation(libs.coil.network.okhttp.v330)
+
+            implementation(libs.kmqtt.common)
+            implementation(libs.kmqtt.client)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
