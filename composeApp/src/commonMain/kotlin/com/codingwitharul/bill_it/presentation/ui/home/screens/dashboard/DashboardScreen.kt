@@ -28,10 +28,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,9 +51,21 @@ import com.patrykandpatrick.vico.multiplatform.cartesian.data.CartesianChartMode
 import com.patrykandpatrick.vico.multiplatform.cartesian.data.lineSeries
 import com.patrykandpatrick.vico.multiplatform.cartesian.layer.rememberLineCartesianLayer
 import com.patrykandpatrick.vico.multiplatform.cartesian.rememberCartesianChart
+import io.github.davidepianca98.MQTTClient
+import io.github.davidepianca98.mqtt.MQTTVersion
+import io.github.davidepianca98.mqtt.Subscription
+import io.github.davidepianca98.mqtt.packets.Qos
+import io.github.davidepianca98.mqtt.packets.mqttv5.ReasonCode
+import io.github.davidepianca98.mqtt.packets.mqttv5.SubscriptionOptions
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import kotlin.random.Random
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalUnsignedTypes::class)
 @Composable
 fun DashboardScreen(windowWidthSizeClass: WindowWidthSizeClass) {
 
@@ -61,6 +75,74 @@ fun DashboardScreen(windowWidthSizeClass: WindowWidthSizeClass) {
     LaunchedEffect(Unit) {
         modelProducer.runTransaction {
             lineSeries { series(13, 8, 7, 12, 0, 1, 15, 14, 0, 11, 6, 12, 0, 11, 12, 11) }
+        }
+    }
+
+    var temperature by remember { mutableStateOf("...") }
+    val scope = rememberCoroutineScope()
+
+    var mqttClient by remember { mutableStateOf<MQTTClient?>(null) }
+
+    LaunchedEffect(key1 = Unit) {
+        withContext(Dispatchers.IO) {
+            mqttClient = MQTTClient(
+                MQTTVersion.MQTT5,
+                "test.mosquitto.org",
+                1883,
+                null,
+                debugLog = true,
+                onConnected = { mq ->
+                    println("MQTT5 onConnected init $mq")
+                },
+            ) {
+                println("MQTT5 broker init $it")
+                val temp = it.payload?.toByteArray()?.decodeToString()
+                if (temp != null) {
+                    temperature = temp
+                }
+                println("MQTT5 broker data $temp")
+                println(temp)
+            }
+            mqttClient?.subscribe(
+                listOf(
+                    Subscription(
+                        "/temperature",
+                        SubscriptionOptions(Qos.EXACTLY_ONCE)
+                    )
+                )
+            )
+            mqttClient?.run()
+            println("MQTT client ${mqttClient} ${mqttClient?.isConnackReceived()}");
+        }
+    }
+
+    DisposableEffect(mqttClient) {
+        val job = mqttClient?.let { client ->
+            scope.launch {
+                withContext(Dispatchers.IO) {
+                    do {
+                        val temp = Random.nextInt(-50, 100)
+                        mqttClient?.publish(
+                            false,
+                            Qos.EXACTLY_ONCE,
+                            "/temperature",
+                            temp.toString().encodeToByteArray().toUByteArray()
+                        )
+                        println("Sending MQTT data") // sample
+                        delay(3000)
+                    } while (true)
+                }
+            }
+        }
+        onDispose {
+            job?.cancel()
+            scope.launch {
+                if (mqttClient?.isConnackReceived() == true) {
+                    mqttClient?.disconnect(
+                        ReasonCode.SUCCESS
+                    )
+                }
+            }
         }
     }
 
@@ -84,7 +166,7 @@ fun DashboardScreen(windowWidthSizeClass: WindowWidthSizeClass) {
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(24.dp))
-            SummarySection()
+            SummarySection(temperature)
             Spacer(modifier = Modifier.height(24.dp))
             ReportChartSection(modelProducer)
             Spacer(modifier = Modifier.height(16.dp))
@@ -94,14 +176,14 @@ fun DashboardScreen(windowWidthSizeClass: WindowWidthSizeClass) {
 }
 
 @Composable
-fun SummarySection() {
+fun SummarySection(temperature: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         SummaryCard(
             title = "Current Temprature",
-            value = "150",
+            value = temperature,
             previousDayPercentage = 5.2,
             modifier = Modifier.weight(1f)
         )

@@ -13,10 +13,8 @@ import androidx.compose.runtime.setValue
 import bill_it.composeapp.generated.resources.Res
 import bill_it.composeapp.generated.resources.bell
 import bill_it.composeapp.generated.resources.home
-import bill_it.composeapp.generated.resources.payment
 import bill_it.composeapp.generated.resources.profile
 import bill_it.composeapp.generated.resources.search
-
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -33,8 +31,8 @@ sealed class BottomBarScreen(
 }
 
 val bottomBarScreens = listOf(
-    BottomBarScreen.Bill,
     BottomBarScreen.Dashboard,
+    BottomBarScreen.Bill,
     BottomBarScreen.History,
     BottomBarScreen.Profile
 )
